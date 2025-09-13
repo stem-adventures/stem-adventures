@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>⚔️ STEM Adventure ⚔️</title>
+<style>
+body {
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:linear-gradient(135deg,#1a1a40,#3a3a80);
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+}
+.hidden { display:none; }
+h1 { font-size:2.5em; margin-bottom:20px; }
+.subject-btn, .option-btn {
+    display:block;
+    margin:12px auto;
+    padding:14px 20px;
+    font-size:1.2em;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    width:260px;
+    background:#444;
+    color:white;
+    transition:0.3s;
+}
+.subject-btn:hover, .option-btn:hover {
+    background:#ffdd57;
+    color:black;
+}
+#hearts { font-size:1.5em; margin-bottom:10px; }
+.door {
+    width:180px;
+    height:260px;
+    background:brown;
+    border:6px solid #663300;
+    border-radius:10px;
+    margin:20px auto;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:20px;
+    font-weight:bold;
+    color:white;
+    padding:10px;
+    transition: transform 0.8s, opacity 0.8s;
+}
+.open {
+    transform: translateX(150%) rotateY(90deg);
+    opacity:0;
+}
+#message {
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    font-size:20px;
+    font-weight:bold;
+    color:white;
+    padding:10px 16px;
+    border-radius:12px;
+    display:none;
+    z-index:1000;
+    text-align:center;
+}
+.correct { background:rgba(0,180,70,0.95); border:3px solid #00ff88; }
+.wrong { background:rgba(200,0,0,0.95); border:3px solid #ff5555; }
+</style>
+</head>
+<body>
+
+<div id="menu">
+    <h1>⚔️ STEM Adventure ⚔️</h1>
+    <button class="subject-btn" onclick="startGame('chemistry')">🧪 Chemistry</button>
+    <button class="subject-btn" onclick="startGame('biology')">🧬 Biology</button>
+    <button class="subject-btn" onclick="startGame('calculus')">🔢 Calculus</button>
+    <button class="subject-btn" onclick="startGame('math')">📊 General Math</button>
+</div>
+
+<div id="game" class="hidden">
+    <p><strong>Hearts:</strong> <span id="hearts">❤️❤️❤️</span></p>
+    <div class="door" id="door"><span id="question"></span></div>
+    <div id="options"></div>
+</div>
+
+<div id="end" class="hidden">
+    <h1 id="end-text"></h1>
+    <button class="subject-btn" onclick="location.reload()">🔄 Play Again</button>
+</div>
+
+<div id="message"></div>
+
+<script>
+const questions = {
+    chemistry:[
+        {q:"Symbol for Oxygen?",opts:["O","Ox","Oy","On"],ans:"O"},
+        {q:"Atomic number of Hydrogen?",opts:["1","2","8","10"],ans:"1"},
+        {q:"Which element has symbol 'Fe'?",opts:["Iron","Fluorine","Fermium","Francium"],ans:"Iron"},
+        {q:"Lightest element?",opts:["Hydrogen","Helium","Lithium","Carbon"],ans:"Hydrogen"},
+        {q:"Gold’s symbol?",opts:["Au","Ag","Go","G"],ans:"Au"},
+        {q:"Which is a noble gas?",opts:["Neon","Sodium","Nickel","Nitrogen"],ans:"Neon"},
+        {q:"Atomic number of Helium?",opts:["2","1","3","4"],ans:"2"},
+        {q:"Symbol for Sodium?",opts:["Na","So","S","Sn"],ans:"Na"},
+        {q:"Atomic number of Carbon?",opts:["6","5","4","7"],ans:"6"},
+        {q:"Which element has symbol 'K'?",opts:["Potassium","Krypton","Kadmium","Kalium"],ans:"Potassium"}
+    ],
+    biology:[
+        {q:"Basic unit of life?",opts:["Cell","Atom","Tissue","Organ"],ans:"Cell"},
+        {q:"Organ that pumps blood?",opts:["Heart","Lungs","Kidney","Brain"],ans:"Heart"},
+        {q:"Cell part that makes energy?",opts:["Mitochondria","Nucleus","Chloroplast","Ribosome"],ans:"Mitochondria"},
+        {q:"Plants make food by?",opts:["Photosynthesis","Respiration","Digestion","Fermentation"],ans:"Photosynthesis"},
+        {q:"Oxygen carried by?",opts:["Hemoglobin","Plasma","DNA","Platelets"],ans:"Hemoglobin"},
+        {q:"Brain is protected by?",opts:["Skull","Skin","Ribcage","Muscle"],ans:"Skull"},
+        {q:"Largest organ?",opts:["Skin","Liver","Heart","Brain"],ans:"Skin"},
+        {q:"Filters blood?",opts:["Kidney","Lungs","Stomach","Pancreas"],ans:"Kidney"},
+        {q:"Organ for breathing?",opts:["Lungs","Heart","Kidney","Brain"],ans:"Lungs"},
+        {q:"DNA found in?",opts:["Nucleus","Cytoplasm","Membrane","Mitochondria"],ans:"Nucleus"}
+    ],
+    calculus:[
+        {q:"d/dx (x²)?",opts:["2x","x²","x","1"],ans:"2x"},
+        {q:"d/dx (x³)?",opts:["3x²","2x","x³","6x"],ans:"3x²"},
+        {q:"d/dx (7)?",opts:["0","7","1","x"],ans:"0"},
+        {q:"d/dx (x)?",opts:["1","x","0","2"],ans:"1"},
+        {q:"d/dx (2x)?",opts:["2","x","0","4x"],ans:"2"},
+        {q:"d/dx (5x²)?",opts:["10x","5x","25x","x²"],ans:"10x"},
+        {q:"d/dx (10x)?",opts:["10","1","0","x"],ans:"10"},
+        {q:"d/dx (x⁴)?",opts:["4x³","x³","3x²","x⁴"],ans:"4x³"},
+        {q:"d/dx (7x)?",opts:["7","0","1","x"],ans:"7"},
+        {q:"d/dx (x⁵)?",opts:["5x⁴","4x³","x⁵","10x"],ans:"5x⁴"}
+    ],
+    math:[
+        {q:"12 × 8 = ?",opts:["96","108","88","86"],ans:"96"},
+        {q:"1/2 + 1/3 = ?",opts:["5/6","2/5","1/6","3/5"],ans:"5/6"},
+        {q:"√144 = ?",opts:["12","11","14","10"],ans:"12"},
+        {q:"25% of 200?",opts:["50","25","100","75"],ans:"50"},
+        {q:"15 − 9 × 2 = ?",opts:["-3","12","6","-6"],ans:"-3"},
+        {q:"7² = ?",opts:["49","47","56","77"],ans:"49"},
+        {q:"100 ÷ 25 = ?",opts:["4","2","3","5"],ans:"4"},
+        {q:"2/3 − 1/6 = ?",opts:["1/2","1/3","2/9","5/6"],ans:"1/2"},
+        {q:"9 × 9 = ?",opts:["81","99","72","18"],ans:"81"},
+        {q:"1/4 of 60 = ?",opts:["15","10","12","20"],ans:"15"}
+    ]
+};
+
+let subject, qList, hearts, correctCount;
+let lastCorrectMsg = "", lastWrongMsg = "";
+const correctMsgs=["✅ galing mo grabe","✅ alam mo 'yon?","✅ talino sana all","✅ Pwede ka na sa quiz bee!","✅ Sus, genius mode on"];
+const wrongMsgs=["❌ Hala bob*","❌ hindi ka nag grade 1?","❌ mali ka!","❌ Oops! Mali!","❌ Nakakatawa ka, mali!","❌ common sense"];
+
+function shuffle(arr){
+    for(let i=arr.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+    return arr;
+}
+
+function startGame(subj){
+    subject=subj;
+    qList=shuffle([...questions[subj]]); // shuffle questions
+    qList.forEach(q => q.opts = shuffle([...q.opts])); // shuffle options individually
+    hearts=3;
+    correctCount=0;
+    document.getElementById("menu").classList.add("hidden");
+    document.getElementById("game").classList.remove("hidden");
+    updateHearts();
+    loadQuestion();
+}
+
+function updateHearts(){
+    document.getElementById("hearts").textContent="❤️".repeat(hearts);
+}
+
+function loadQuestion(){
+    if(correctCount>=10){endGame(true); return;}
+    if(qList.length===0){endGame(true); return;}
+    let qObj=qList.pop(); 
+    document.getElementById("question").textContent=qObj.q;
+    let optsEl=document.getElementById("options");
+    optsEl.innerHTML="";
+    qObj.opts.forEach(opt=>{
+        let btn=document.createElement("button");
+        btn.textContent=opt; 
+        btn.className="option-btn";
+        btn.onclick=()=>chooseOption(opt,qObj.ans,qObj);
+        optsEl.appendChild(btn);
+    });
+}
+
+function showMessage(textArray,type){
+    let msg=document.getElementById("message");
+    let text;
+    if(type==="correct"){
+        do { text = textArray[Math.floor(Math.random()*textArray.length)]; }
+        while(text===lastCorrectMsg && textArray.length>1);
+        lastCorrectMsg = text;
+        text = text.replace("✅","<span style='font-size:16px'>✅</span>");
+    } else if(type==="wrong"){
+        do { text = textArray[Math.floor(Math.random()*textArray.length)]; }
+        while(text===lastWrongMsg && textArray.length>1);
+        lastWrongMsg = text;
+        text = text.replace("❌","<span style='font-size:16px'>❌</span>");
+    }
+    msg.innerHTML = text;
+    msg.className = type;
+    msg.style.display = "block";
+    setTimeout(()=>{msg.style.display="none";},1500);
+}
+
+function chooseOption(choice,correct,qObj){
+    if(choice===correct){
+        correctCount++;
+        showMessage(correctMsgs,"correct");
+        document.getElementById("question").textContent="✅";
+        setTimeout(()=>{document.getElementById("door").classList.add("open");},500);
+        setTimeout(()=>{document.getElementById("door").classList.remove("open"); loadQuestion();},2000);
+    } else {
+        hearts--;
+        updateHearts();
+        showMessage(wrongMsgs,"wrong");
+        if(hearts<=0) endGame(false);
+    }
+}
+
+function endGame(win){
+    document.getElementById("game").classList.add("hidden");
+    document.getElementById("end").classList.remove("hidden");
+    document.getElementById("end-text").textContent=win?"🎉 You Win!":"💀 Game Over!";
+}
+</script>
+
+</body>
+</html>
